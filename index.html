@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boyka & Katosa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #12090e;
+      --cover-1: #2b0d1b;
+      --cover-2: #5a1933;
+      --paper: #fbf3e6;
+      --ink: #2a1915;
+      --accent: #b83b5e;
+      --pink: #ff4d8d;
+      --gold: #d9a773;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 15%, #2b121e, var(--bg) 72%);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .pill-btn {
+      pointer-events: auto;
+      background: #240d18;
+      color: #fff3e6;
+      border: 1px solid rgba(217, 167, 115, 0.7);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qr-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 4, 10, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .qr-modal.show { display: flex; }
+
+    .qr-card {
+      background: linear-gradient(160deg, #ffe3ee, #ffd0e3);
+      color: #4a1228;
+      border: 2px solid #ff7eb0;
+      border-radius: 26px;
+      padding: 22px 20px;
+      text-align: center;
+      max-width: 330px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(255, 77, 141, 0.35);
+    }
+
+    .qr-box {
+      width: 210px;
+      height: 210px;
+      margin: 12px auto 10px;
+      padding: 8px;
+      background: #fff0f6;
+      border: 2px solid #ff7eb0;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 18px rgba(184, 59, 94, 0.25);
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .qr-link-box {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .qr-link-input {
+      flex: 1;
+      min-width: 0;
+      background: #fff8fb;
+      color: #4a1228;
+      border: 1px solid #f095b9;
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 11px;
+      direction: ltr;
+    }
+
+    .qr-copy-btn {
+      background: #4a1228;
+      color: #fff0f6;
+      border: none;
+      border-radius: 10px;
+      padding: 0 11px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .scene {
+      width: 100%;
+      max-width: 450px;
+      perspective: 1800px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 44px;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      width: 100%;
+      min-height: auto;
+      height: calc(100dvh - 80px);
+      max-height: 740px;
+      border-radius: 8px 22px 22px 8px;
+      box-shadow: -10px 18px 40px rgba(0,0,0,0.65), inset 14px 0 22px rgba(0,0,0,0.22);
+      position: relative;
+      overflow: hidden;
+      display: none;
+    }
+
+    .panel.active { display: flex; }
+
+    .cover {
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 22px 26px;
+      gap: 14px;
+      text-align: center;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 8%),
+        linear-gradient(150deg, var(--cover-1), var(--cover-2) 58%, #1b0811 100%);
+      border: 2px solid rgba(217, 167, 115, 0.72);
+    }
+
+    .cover::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(217, 167, 115, 0.42);
+      border-radius: 6px 16px 16px 6px;
+      pointer-events: none;
+    }
+
+    .cover-kicker {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold);
+      letter-spacing: 2.5px;
+      font-size: 13px;
+    }
+
+    .cover-names {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 7vw, 44px);
+      line-height: 1.15;
+      color: #fff5e8;
+      text-shadow: 0 6px 22px rgba(0,0,0,0.5);
+    }
+
+    .cover-emblem {
+      width: min(168px, 40vw);
+      height: min(168px, 40vw);
+      border-radius: 50%;
+      border: 3px solid rgba(217, 167, 115, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #230915;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45), inset 0 0 24px rgba(217,167,115,0.25);
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-emblem img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .cover-emblem .fallback-heart { font-size: 52px; color: #ffd7c4; display: none; }
+    .cover-emblem.no-photo img { display: none; }
+    .cover-emblem.no-photo .fallback-heart { display: block; }
+
+    .open-btn {
+      background: linear-gradient(135deg, #c98a4b, #9e2a4b);
+      color: #fff8f0;
+      border: 1px solid rgba(255, 226, 189, 0.55);
+      border-radius: 999px;
+      padding: 13px 48px;
+      font-family: 'Playfair Display', serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 2;
+    }
+
+    .page {
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 16px 14px;
+      background:
+        linear-gradient(90deg, rgba(60,30,18,0.18) 0%, rgba(255,255,255,0) 7%),
+        var(--paper);
+      color: var(--ink);
+      border: 1px solid #e4d1b7;
+      transform-origin: left center;
+    }
+
+    .page.flip-next { animation: flipNext 0.55s cubic-bezier(.25,.8,.25,1); }
+    .page.flip-prev { animation: flipPrev 0.55s cubic-bezier(.25,.8,.25,1); }
+
+    @keyframes flipNext {
+      0% { transform: rotateY(-68deg); opacity: 0.45; }
+      100% { transform: rotateY(0deg); opacity: 1; }
+    }
+    @keyframes flipPrev {
+      0% { transform: rotateY(68deg); opacity: 0.45; }
+      100% { transform: rotateY(0deg); opacity: 1; }
+    }
+
+    .page-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed rgba(42,25,21,0.22);
+      padding-bottom: 7px;
+    }
+
+    .date-chip {
+      background: var(--accent);
+      color: #fff;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .page-title {
+      text-align: center;
+      font-size: 21px;
+      font-weight: 800;
+      color: #3a1924;
+      margin: 8px 0;
+    }
+
+    .gallery {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 8px;
+      align-content: center;
+      margin-bottom: 8px;
+    }
+
+    .gallery.c1 { grid-template-columns: 1fr; }
+    .gallery.c2 { grid-template-columns: 1fr; }
+    .gallery.c3 { grid-template-columns: repeat(2, 1fr); }
+    .gallery.c4 { grid-template-columns: repeat(2, 1fr); }
+
+    .photo-card {
+      background: #fff;
+      border: 1px solid #e7d5be;
+      border-radius: 10px;
+      padding: 5px;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .gallery.c1 .photo-card { height: 100%; max-height: 410px; }
+    .gallery.c2 .photo-card { height: 100%; max-height: 200px; }
+    .gallery.c3 .photo-card { height: 100%; max-height: 192px; }
+    .gallery.c3 .photo-card:last-child { grid-column: 1 / -1; }
+    .gallery.c4 .photo-card { height: 100%; max-height: 192px; }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #f8f1e6;
+      border-radius: 6px;
+    }
+
+    .filmstrip-stage {
+      width: 100%;
+      height: 100%;
+      max-height: 430px;
+      background: linear-gradient(160deg, #1b0b12, #2b101c);
+      border: 2px solid rgba(217, 167, 115, 0.55);
+      border-radius: 14px;
+      padding: 14px 0;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .film-perfs {
+      height: 16px;
+      width: 100%;
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0 10px,
+        rgba(248, 232, 208, 0.85) 10px 24px,
+        transparent 24px 36px
+      );
+      opacity: 0.7;
+    }
+
+    .film-viewport {
+      width: 100%;
+      overflow: hidden;
+      padding: 10px 0;
+      direction: ltr;
+    }
+
+    .film-track {
+      display: flex;
+      gap: 12px;
+      width: max-content;
+      animation: filmScroll var(--reel-duration, 34s) linear infinite;
+    }
+
+    .filmstrip-stage:hover .film-track { animation-play-state: paused; }
+
+    @keyframes filmScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .film-frame {
+      flex: 0 0 210px;
+      height: 295px;
+      background: #0d0509;
+      border: 2px solid rgba(217, 167, 115, 0.7);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .film-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #170a10;
+    }
+
+    .calligraphy-view {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 24px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(217, 167, 115, 0.16), transparent 65%),
+        linear-gradient(155deg, #1b0912, #3c1325 60%, #16070e);
+      border: 2px solid rgba(217, 167, 115, 0.7);
+      transform-origin: left center;
+      animation: flipNext 0.6s cubic-bezier(.25,.8,.25,1);
+    }
+
+    .calligraphy-view::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(217, 167, 115, 0.45);
+      border-radius: 6px 16px 16px 6px;
+      pointer-events: none;
+    }
+
+    .ornament { color: var(--gold); font-size: 20px; letter-spacing: 8px; margin-bottom: 10px; z-index: 2; }
+    .script-names {
+      font-family: 'Great Vibes', 'Playfair Display', cursive;
+      font-size: 56px;
+      line-height: 1.15;
+      color: #fff3e2;
+      text-shadow: 0 0 24px rgba(217, 167, 115, 0.55), 0 8px 20px rgba(0, 0, 0, 0.6);
+      z-index: 2;
+      animation: glowPulse 2.8s ease-in-out infinite alternate;
+    }
+    @keyframes glowPulse {
+      from { text-shadow: 0 0 14px rgba(217, 167, 115, 0.35), 0 6px 18px rgba(0, 0, 0, 0.55); }
+      to { text-shadow: 0 0 32px rgba(242, 198, 146, 0.8), 0 8px 24px rgba(0, 0, 0, 0.7); }
+    }
+    .script-sub { margin-top: 12px; font-family: 'Playfair Display', serif; color: var(--gold); letter-spacing: 3px; font-size: 13px; z-index: 2; }
+
+    .caption {
+      background: rgba(255,255,255,0.78);
+      border: 1px solid #e5d2b9;
+      border-radius: 12px;
+      padding: 9px 12px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 700;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .controls { display: flex; gap: 10px; margin-top: 9px; }
+    .btn { flex: 1; border: none; border-radius: 10px; padding: 10px; font-family: 'Cairo', sans-serif; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+    .btn-prev { background: #e5d3bc; color: #351f18; }
+    .btn-next { background: var(--accent); color: #fff; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .envelope-view {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      text-align: center;
+      background: linear-gradient(155deg, #210b15, #3d1426);
+      border: 2px solid rgba(217, 167, 115, 0.5);
+      animation: flipPrev 0.65s cubic-bezier(.25,.8,.25,1);
+    }
+
+    .env { width: 260px; height: 168px; position: relative; cursor: pointer; margin: 16px auto; }
+    .env-body { width: 100%; height: 100%; background: #f3e0c8; border-radius: 10px; border: 2px solid var(--gold); }
+    .env-flap { position: absolute; top: 0; left: 0; border-left: 130px solid transparent; border-right: 130px solid transparent; border-top: 92px solid #e6c9a4; transform-origin: top; transition: transform 0.6s ease; }
+    .env.open .env-flap { transform: rotateX(180deg); }
+    .env-seal { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .env.open .env-seal { opacity: 0; }
+
+    .letter { display: none; width: 100%; max-height: 410px; overflow-y: auto; background: var(--paper); color: var(--ink); border-radius: 14px; padding: 16px; text-align: right; line-height: 1.85; font-size: 14px; margin-top: 10px; }
+    .letter.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <button class="pill-btn" id="qrBtn">♥ QR</button>
+    <button class="pill-btn" id="musicBtn">🎵 تشغيل</button>
+  </div>
+
+  <div class="qr-modal" id="qrModal">
+    <div class="qr-card">
+      <strong>Boyka &amp; Katosa</strong>
+      <div class="qr-box">
+        <img id="qrImg" alt="" />
+      </div>
+      <div class="qr-link-box">
+        <input class="qr-link-input" id="qrLinkInput" type="text" readonly />
+        <button class="qr-copy-btn" id="copyQrLinkBtn" type="button">نسخ</button>
+      </div>
+      <p style="font-size:13px; margin-bottom:10px; font-weight:700;">امسح الكود أو افتح الرابط</p>
+      <button class="btn btn-next" id="closeQr">إغلاق</button>
+    </div>
+  </div>
+
+  <audio id="bgAudio" src="song.mp3" preload="auto"></audio>
+
+  <div class="scene">
+    <section class="panel cover active" id="coverPanel">
+      <div>
+        <div class="cover-kicker">MEMORY BOOK</div>
+        <h1 class="cover-names">Boyka &amp;<br>Katosa</h1>
+      </div>
+      <div class="cover-emblem no-photo" id="coverEmblem">
+        <img id="coverPhoto" alt="" />
+        <span class="fallback-heart">♥</span>
+      </div>
+      <button class="open-btn" id="openBookBtn">OPEN</button>
+    </section>
+
+    <section class="panel page" id="pagePanel">
+      <div>
+        <div class="page-top">
+          <span class="date-chip" id="pDate"></span>
+          <span id="pCounter" style="font-size:13px; font-weight:700; color:#74594f;"></span>
+        </div>
+        <h2 class="page-title" id="pTitle"></h2>
+      </div>
+
+      <div class="gallery" id="pGallery"></div>
+
+      <div>
+        <div class="caption" id="pCaption"></div>
+        <div class="controls">
+          <button class="btn btn-prev" id="prevBtn">السابق</button>
+          <button class="btn btn-next" id="nextBtn">التالي</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel calligraphy-view" id="namesPanel">
+      <div class="ornament">✦ ❖ ✦</div>
+      <div class="script-names">Boyka &amp; Katosa</div>
+      <div class="script-sub">2026 → 2027</div>
+      <div class="ornament" style="margin-top: 14px;">✦ ♥ ✦</div>
+    </section>
+
+    <section class="panel envelope-view" id="envPanel">
+      <h2 style="font-family:'Playfair Display',serif; color:var(--gold); font-size:26px;">2027 Letter</h2>
+      <div class="env" id="envBox">
+        <div class="env-flap"></div>
+        <div class="env-seal">♥</div>
+        <div class="env-body"></div>
+      </div>
+      <div class="letter" id="letterBox">
+        <h3 style="text-align:center; color:var(--accent); margin-bottom:8px;">يا قطوستي</h3>
+        <p>لما أرجع بذاكرتي لورا في 2026، بلاقي أيام عدت، ومواقف اتقفلت، وناس دخلت وخرجت... لكن الحاجة الوحيدة اللي لو فضلت أحكي عنها العمر كله مش هتخلص هي إنتي. إنتي أجمل مكسب طلعت بيه من السنة دي، والسبب اللي خلاني أشوف إن البدايات الحقيقية مش بالتاريخ، البدايات باللي معاك.</p>
+        <p style="margin-top:8px;">أنا مش عاوز أقفل 2026 وأنا شايل غير إنك كنتي الأمان وسط أي دوشة، والضحكة اللي بتسندني لما الدنيا تتقل، واليد اللي مسكتها فعرفت إن الطريق مهما طال ليه معنى. وعاوز أفتح باب 2027 وإنتي في أول صف، مش كذكرى قديمة، كحاضر لسه بنكتبه وكحلم لسه ليه بقية.</p>
+        <p style="margin-top:8px;">نفسي السنة الجديدة تشيل معانا كل حاجة حلوة بدأناها: جنوننا، غيرتنا، خناقاتنا الصغيرة اللي بتخلص بنظرة، وحتى التفاصيل العادية اللي مفيش حد غيرنا بيفهم قيمتها. نفسي كل يوم ييجي يلاقيني لسه بختارك بنفس اللهفة، ولسه شايف في عينك نفس البيت اللي برجعله.</p>
+        <p style="margin-top:8px;">خليكي دايماً فاكرة إنك مش مجرد فصل في كتابي، إنتي العنوان اللي بيخلي الناس تحب تقرأه من الأول. يلا بينا ندخل 2027 سوا... وأنا واعدك إن اللي جاي، طول ما إنتي جنبي، هيكون أهدى وأحلى وأقوى.</p>
+        <p style="margin-top:10px; font-weight:800; text-align:left;">Forever Yours, Boyka ♥</p>
+      </div>
+      <button class="pill-btn" id="backCoverBtn" style="margin-top:14px;">رجوع للغلاف</button>
+    </section>
+  </div>
+
+  <script>
+    const COVER_IMAGE = "cover.jpg";
+    const LIVE_URL = "https://boykaabdelteaf-byte.github.io/katosa-memory-book/";
+
+    const coverEmblem = document.getElementById('coverEmblem');
+    const coverPhoto = document.getElementById('coverPhoto');
+    coverPhoto.onload = () => coverEmblem.classList.remove('no-photo');
+    coverPhoto.onerror = () => coverEmblem.classList.add('no-photo');
+    coverPhoto.src = COVER_IMAGE;
+
+    const START_SEC = 18;
+    const END_SEC = 208;
+    const audio = document.getElementById('bgAudio');
+    const musicBtn = document.getElementById('musicBtn');
+
+    function playSong() {
+      if (audio.currentTime < START_SEC || audio.currentTime >= END_SEC) {
+        audio.currentTime = START_SEC;
+      }
+      audio.play().then(() => { musicBtn.textContent = '⏸ إيقاف'; }).catch(() => {});
+    }
+
+    audio.addEventListener('timeupdate', () => {
+      if (audio.currentTime >= END_SEC) {
+        audio.currentTime = START_SEC;
+        audio.play();
+      }
+    });
+
+    musicBtn.addEventListener('click', () => {
+      if (audio.paused) playSong();
+      else { audio.pause(); musicBtn.textContent = '🎵 تشغيل'; }
+    });
+
+    const qrModal = document.getElementById('qrModal');
+    const qrImg = document.getElementById('qrImg');
+    const qrLinkInput = document.getElementById('qrLinkInput');
+    const copyQrLinkBtn = document.getElementById('copyQrLinkBtn');
+    const qrTarget = location.protocol.startsWith('http') ? location.href : LIVE_URL;
+    qrLinkInput.value = qrTarget;
+    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=2&color=111111&bgcolor=ffffff&data=${encodeURIComponent(qrTarget)}`;
+    document.getElementById('qrBtn').addEventListener('click', () => qrModal.classList.add('show'));
+    document.getElementById('closeQr').addEventListener('click', () => qrModal.classList.remove('show'));
+    copyQrLinkBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(qrTarget).catch(() => {});
+      qrLinkInput.select();
+      copyQrLinkBtn.textContent = 'تم';
+      setTimeout(() => { copyQrLinkBtn.textContent = 'نسخ'; }, 1500);
+    });
+
+    const pages = [
+      { date: "29/9", title: "اللقاء المنتظر", caption: "أول لقاء مستنينه من زمان.", imgs: ["2026-09-29-1.jpg"] },
+      { date: "30/9", title: "التمرينة الطرش", caption: "أحلى طاقة وأحلى يوم.", imgs: ["2026-09-30-1.jpg"] },
+      { date: "6/10", title: "أحلى صباح شوفتك", caption: "صباحي مبيكملش غير لما أشوفك.", imgs: ["2026-10-6-1.jpg", "2026-10-6-2.jpg", "2026-10-6-3.jpg"] },
+      { date: "19/10", title: "سهرتنا", caption: "سهرة من السهرات اللي مبتتنسيش.", imgs: ["2026-10-19-1.jpg", "2026-10-19-2.jpg", "2026-10-19-3.jpg"] },
+      { date: "30/10", title: "العضة المزدوجة", caption: "لما الدلع والجنون يتجمعوا في لحظة.", imgs: ["2026-10-30-1.jpg", "2026-10-30-2.jpg"] },
+      { date: "2/11", title: "مفيش ألذ منك", caption: "مفيش في جمالك ولا خفة دمك اتنين.", imgs: ["2026-11-2-1.jpg"] },
+      { date: "4/11", title: "كبدة بعد ملحمة", caption: "أحلى أكل بعد يوم طويل.", imgs: ["2026-11-4-1.jpg"] },
+      { date: "8/11", title: "يوم المنتزه", caption: "يوم هادي ورايق وذكريات في القلب.", imgs: ["2026-11-8-1.jpg", "2026-11-8-2.jpg", "2026-11-8-3.jpg", "2026-11-8-4.jpg"] },
+      { date: "18/11", title: "Cinema", caption: "يوم السينما والروقان.", imgs: ["2026-11-18-1.jpg", "2026-11-18-2.jpg", "2026-11-18-3.jpg", "2026-11-18-4.jpg"] },
+      { date: "21/11", title: "Championship", caption: "يوم البطولة والانتصار.", imgs: ["2026-11-21-1.jpg"] },
+      { date: "26/11", title: "حبك إدمان وهوس", caption: "كل يوم بحبك أكتر من اللي قبله.", imgs: ["2026-11-26-1.jpg", "2026-11-26-2.jpg", "2026-11-26-3.jpg", "2026-11-26-4.jpg"] },
+      { date: "27/11/2026", title: "Crazy day", caption: "يوم مجنون اوي بنا وعملنا حاجه مجنونه بنحبوها وكنتي قمر اوي اوي يبختي بيكي", imgs: ["2026-11-27-1.jpg", "2026-11-27-2.jpg", "2026-11-27-3.jpg", "2026-11-27-4.jpg"] },
+      { date: "3/12", title: "Madrid Day", caption: "أول مرة نسمع ماتش ونلعب دومينو سوا.. جنونك ومشاركتك ليا خلاني أعشقك أكتر.", imgs: ["2026-12-3-1.jpg", "2026-12-3-2.jpg"] },
+      { date: "16/12", title: "افتراس البنأدمين", caption: "كائن يتغذي علي البنأدمين دي عضت انسان دي 😂", imgs: ["2026-12-16-1.jpg"] },
+      { date: "FINAL", title: "شريط ذكرياتنا", caption: "في كل صورة بتعدي.. بكتشف إنك أجمل حاجة حصلتلي في حياتي ♥", reel: true }
+    ];
+
+    const allReelImages = Array.from(new Set(pages.flatMap((p) => (Array.isArray(p.imgs) ? p.imgs : []))));
+
+    const coverPanel = document.getElementById('coverPanel');
+    const pagePanel = document.getElementById('pagePanel');
+    const namesPanel = document.getElementById('namesPanel');
+    const envPanel = document.getElementById('envPanel');
+    const pDate = document.getElementById('pDate');
+    const pCounter = document.getElementById('pCounter');
+    const pTitle = document.getElementById('pTitle');
+    const pGallery = document.getElementById('pGallery');
+    const pCaption = document.getElementById('pCaption');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let idx = 0;
+    let namesTimer = null;
+    let envelopeTimer = null;
+
+    function clearFinaleTimers() {
+      if (namesTimer) { clearTimeout(namesTimer); namesTimer = null; }
+      if (envelopeTimer) { clearTimeout(envelopeTimer); envelopeTimer = null; }
+    }
+
+    function openEnvelopeScreen() {
+      clearFinaleTimers();
+      pagePanel.classList.remove('active');
+      namesPanel.classList.remove('active');
+      envPanel.classList.add('active');
+      document.getElementById('envBox').classList.remove('open');
+      document.getElementById('letterBox').classList.remove('show');
+    }
+
+    function showNamesThenEnvelope() {
+      clearFinaleTimers();
+      pagePanel.classList.remove('active');
+      envPanel.classList.remove('active');
+      namesPanel.classList.remove('active');
+      void namesPanel.offsetWidth;
+      namesPanel.classList.add('active');
+
+      envelopeTimer = setTimeout(() => {
+        if (namesPanel.classList.contains('active')) {
+          openEnvelopeScreen();
+        }
+      }, 3600);
+    }
+
+    function render(dir = 'next') {
+      clearFinaleTimers();
+      const p = pages[idx];
+      pDate.textContent = p.date;
+      pCounter.textContent = `${idx + 1} / ${pages.length}`;
+      pTitle.textContent = p.title;
+      pCaption.textContent = p.caption;
+
+      pGallery.innerHTML = '';
+      pGallery.className = 'gallery';
+
+      if (p.reel) {
+        const loopList = [...allReelImages, ...allReelImages];
+        const durationSec = Math.max(24, allReelImages.length * 1.45);
+        const stage = document.createElement('div');
+        stage.className = 'filmstrip-stage';
+        stage.style.setProperty('--reel-duration', `${durationSec}s`);
+
+        const topPerfs = document.createElement('div');
+        topPerfs.className = 'film-perfs';
+        const viewport = document.createElement('div');
+        viewport.className = 'film-viewport';
+        const track = document.createElement('div');
+        track.className = 'film-track';
+
+        loopList.forEach((src) => {
+          const frame = document.createElement('div');
+          frame.className = 'film-frame';
+          const img = document.createElement('img');
+          img.src = src;
+          img.onerror = () => { frame.style.opacity = '0.45'; };
+          frame.appendChild(img);
+          track.appendChild(frame);
+        });
+
+        const bottomPerfs = document.createElement('div');
+        bottomPerfs.className = 'film-perfs';
+
+        viewport.appendChild(track);
+        stage.appendChild(topPerfs);
+        stage.appendChild(viewport);
+        stage.appendChild(bottomPerfs);
+        pGallery.appendChild(stage);
+
+        namesTimer = setTimeout(() => {
+          if (idx === pages.length - 1 && pagePanel.classList.contains('active')) {
+            showNamesThenEnvelope();
+          }
+        }, durationSec * 1000);
+      } else {
+        const count = p.imgs.length;
+        pGallery.classList.add(`c${Math.min(count, 4)}`);
+        p.imgs.forEach((src) => {
+          const card = document.createElement('div');
+          card.className = 'photo-card';
+          const img = document.createElement('img');
+          img.src = src;
+          img.onerror = () => { card.style.opacity = '0.45'; };
+          card.appendChild(img);
+          pGallery.appendChild(card);
+        });
+      }
+
+      pagePanel.classList.remove('flip-next', 'flip-prev');
+      void pagePanel.offsetWidth;
+      pagePanel.classList.add(dir === 'prev' ? 'flip-prev' : 'flip-next');
+
+      prevBtn.disabled = idx === 0;
+      nextBtn.textContent = idx === pages.length - 1 ? 'قفل الكتاب وفتح الظرف' : 'التالي';
+    }
+
+    document.getElementById('openBookBtn').addEventListener('click', () => {
+      playSong();
+      coverPanel.classList.remove('active');
+      namesPanel.classList.remove('active');
+      envPanel.classList.remove('active');
+      pagePanel.classList.add('active');
+      idx = 0;
+      render('next');
+    });
+
+    prevBtn.addEventListener('click', () => { if (idx > 0) { idx--; render('prev'); } });
+    nextBtn.addEventListener('click', () => {
+      if (idx < pages.length - 1) { idx++; render('next'); }
+      else { openEnvelopeScreen(); }
+    });
+
+    document.getElementById('envBox').addEventListener('click', function () {
+      this.classList.add('open');
+      setTimeout(() => document.getElementById('letterBox').classList.add('show'), 350);
+    });
+    document.getElementById('backCoverBtn').addEventListener('click', () => {
+      clearFinaleTimers();
+      envPanel.classList.remove('active');
+      coverPanel.classList.add('active');
+    });
+  </script>
+</body>
+</html>
